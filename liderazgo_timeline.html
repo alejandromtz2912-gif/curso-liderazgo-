@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Liderazgo a través de la historia</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #ffffff;
+    --bg2: #f5f4f0;
+    --bg3: #eeece8;
+    --text: #1a1a18;
+    --text2: #5f5e5a;
+    --border: rgba(0,0,0,0.12);
+    --radius: 12px;
+    --radius-sm: 8px;
+    --font: system-ui, -apple-system, 'Segoe UI', sans-serif;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #1c1c1a;
+      --bg2: #252523;
+      --bg3: #2e2d2b;
+      --text: #e8e6e0;
+      --text2: #9c9a92;
+      --border: rgba(255,255,255,0.1);
+    }
+  }
+
+  body {
+    font-family: var(--font);
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 2rem 1rem;
+  }
+
+  .wrapper { max-width: 720px; margin: 0 auto; }
+
+  .page-header { margin-bottom: 2rem; }
+  .page-eyebrow {
+    font-size: 11px; font-weight: 500; letter-spacing: 0.1em;
+    color: var(--text2); text-transform: uppercase; margin-bottom: 8px;
+  }
+  .page-title {
+    font-size: 26px; font-weight: 600; color: var(--text); line-height: 1.2;
+    margin-bottom: 8px;
+  }
+  .page-sub { font-size: 14px; color: var(--text2); line-height: 1.6; }
+
+  /* Timeline nav */
+  .tl-nav {
+    display: flex; gap: 0; overflow-x: auto; scrollbar-width: none;
+    border-radius: var(--radius); border: 1px solid var(--border);
+    margin-bottom: 1.5rem; background: var(--bg2);
+  }
+  .tl-nav::-webkit-scrollbar { display: none; }
+  .era-btn {
+    flex: 1; min-width: 80px; padding: 10px 6px 8px;
+    border: none; border-right: 1px solid var(--border);
+    background: transparent; color: var(--text2);
+    cursor: pointer; text-align: center; font-family: var(--font);
+    font-size: 10px; font-weight: 500; line-height: 1.4;
+    transition: background 0.15s, color 0.15s;
+    position: relative;
+  }
+  .era-btn:last-child { border-right: none; }
+  .era-btn:hover { background: var(--bg3); color: var(--text); }
+  .era-btn.active {
+    background: var(--bg); color: var(--text);
+    box-shadow: inset 0 -3px 0 var(--accent, #7F77DD);
+  }
+  .era-icon-sm { font-size: 16px; display: block; margin-bottom: 3px; }
+
+  /* Card */
+  .card {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1.5rem;
+    display: none;
+    animation: fadeIn 0.2s ease;
+  }
+  .card.visible { display: block; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+  .card-top { display: flex; gap: 1rem; align-items: flex-start; margin-bottom: 1.25rem; }
+  .era-badge {
+    width: 56px; height: 56px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 24px; flex-shrink: 0;
+  }
+  .card-meta { flex: 1; }
+  .card-eyebrow { font-size: 11px; font-weight: 500; color: var(--text2); letter-spacing: 0.05em; text-transform: uppercase; margin-bottom: 4px; }
+  .card-title { font-size: 18px; font-weight: 600; color: var(--text); line-height: 1.3; }
+  .card-period { font-size: 12px; color: var(--text2); margin-top: 3px; }
+
+  .divider { height: 1px; background: var(--border); margin: 1.1rem 0; }
+
+  .section-label {
+    font-size: 10px; font-weight: 600; letter-spacing: 0.08em;
+    text-transform: uppercase; color: var(--text2); margin-bottom: 6px;
+  }
+  .body-text { font-size: 14px; line-height: 1.7; color: var(--text); }
+
+  .figures { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+  .figure-chip {
+    font-size: 12px; font-weight: 500; padding: 4px 10px;
+    border-radius: 20px; border: none; cursor: default;
+  }
+
+  .theory-block {
+    margin-top: 1.1rem; padding: 1rem 1.1rem;
+    border-radius: var(--radius-sm);
+    border-left: 3px solid var(--accent, #7F77DD);
+  }
+
+  /* Reflection accordion */
+  .reflect-section { margin-top: 1.1rem; }
+  .reflect-btn {
+    width: 100%; text-align: left; background: var(--bg2);
+    border: 1px solid var(--border); border-radius: var(--radius-sm);
+    padding: 10px 14px; font-size: 13px; font-weight: 500;
+    color: var(--text); cursor: pointer; font-family: var(--font);
+    display: flex; align-items: center; justify-content: space-between;
+    transition: background 0.15s;
+  }
+  .reflect-btn:hover { background: var(--bg3); }
+  .reflect-btn .arrow { font-size: 10px; transition: transform 0.2s; }
+  .reflect-btn.open .arrow { transform: rotate(180deg); }
+  .reflect-content {
+    display: none; padding: 12px 14px;
+    border: 1px solid var(--border); border-top: none;
+    border-radius: 0 0 var(--radius-sm) var(--radius-sm);
+    background: var(--bg);
+  }
+  .reflect-content.open { display: block; }
+  .reflect-q {
+    font-size: 13px; color: var(--text2); line-height: 1.6;
+    padding: 6px 0; border-bottom: 1px solid var(--border);
+  }
+  .reflect-q:last-child { border-bottom: none; }
+  .reflect-q::before { content: "→ "; color: var(--text2); }
+
+  /* Progress dots */
+  .progress { display: flex; gap: 6px; justify-content: center; margin-top: 1.5rem; }
+  .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--border); transition: background 0.2s; }
+  .dot.active { background: var(--text2); }
+
+  /* Navigation arrows */
+  .nav-row { display: flex; justify-content: space-between; margin-top: 1rem; }
+  .nav-arrow {
+    background: var(--bg2); border: 1px solid var(--border);
+    border-radius: var(--radius-sm); padding: 8px 16px;
+    font-size: 13px; color: var(--text2); cursor: pointer;
+    font-family: var(--font); transition: background 0.15s;
+  }
+  .nav-arrow:hover { background: var(--bg3); color: var(--text); }
+  .nav-arrow:disabled { opacity: 0.3; cursor: default; }
+
+  .footer { text-align: center; margin-top: 2rem; font-size: 11px; color: var(--text2); }
+</style>
+</head>
+<body>
+<div class="wrapper">
+  <div class="page-header">
+    <div class="page-eyebrow">Contenido de curso · Unidad introductoria</div>
+    <div class="page-title">Liderazgo a través de la historia</div>
+    <div class="page-sub">El liderazgo no es una esencia universal que evoluciona — es una respuesta a las condiciones históricas de producción de subjetividad de cada época. Explora cada era para descubrir qué modelo de líder produce y por qué.</div>
+  </div>
+
+  <div class="tl-nav" id="strip"></div>
+  <div id="cards"></div>
+
+  <div class="progress" id="dots"></div>
+  <div class="nav-row">
+    <button class="nav-arrow" id="btn-prev" onclick="navigate(-1)">← Anterior</button>
+    <button class="nav-arrow" id="btn-next" onclick="navigate(1)">Siguiente →</button>
+  </div>
+
+  <div class="footer">Universidad Motolinia del Pedregal · Desarrollo de cursos digitales</div>
+</div>
+
+<script>
+const eras = [
+  {
+    accent: '#7F77DD', bg: '#EEEDFE', icon: '⚡',
+    label: 'Antigüedad', period: '3000 a.C. – 500 d.C.',
+    title: 'El líder como encarnación divina',
+    context: 'En Mesopotamia, Egipto, Grecia y Roma el poder se legitimaba a través del orden cósmico. El líder era intermediario entre los dioses y el pueblo: su autoridad no necesitaba justificación racional — era ontológica. Mandar era un deber sagrado, obedecer era una virtud natural.',
+    theory: 'Liderazgo por origen. La jerarquía es natural y sagrada. La obediencia es deber moral, no negociación.',
+    figures: ['Hammurabi', 'Alejandro Magno', 'Julio César', 'Cleopatra'],
+    questions: [
+      '¿Qué función psicosocial cumplía la sacralización del poder en las sociedades antiguas?',
+      '¿Qué formas contemporáneas de liderazgo conservan rasgos de legitimación "natural" o "divina"?',
+      '¿Cómo construía el discurso del líder antiguo una subjetividad colectiva de obediencia?'
+    ]
+  },
+  {
+    accent: '#C04828', bg: '#FAECE7', icon: '✝',
+    label: 'Medievo', period: '500 – 1400',
+    title: 'El líder como siervo de Dios',
+    context: 'El poder terrenal se subordina al poder espiritual. El rey cristiano lleva la cruz antes que la espada: su autoridad viene de Dios y su misión es proteger la comunidad del pecado y el caos. El liderazgo es vocación, no ambición. Fallar al pueblo es fallar a Dios.',
+    theory: 'Liderazgo carismático-religioso. El líder representa una misión trascendente. La legitimidad es teológica, no racional.',
+    figures: ['Carlo Magno', 'Juana de Arco', 'Tomás de Aquino', 'Saladino'],
+    questions: [
+      '¿Qué diferencia hay entre el carisma religioso medieval y el carisma weberiano moderno?',
+      '¿Cómo la Iglesia funcionó como aparato de subjetivación en relación al poder político?',
+      '¿Qué figuras de liderazgo actuales apelan a una misión trascendente similar?'
+    ]
+  },
+  {
+    accent: '#185FA5', bg: '#E6F1FB', icon: '🏛',
+    label: 'Renacimiento', period: '1400 – 1700',
+    title: 'El líder como estratega racional',
+    context: 'Con Maquiavelo nace el liderazgo político secular: el príncipe no necesita ser virtuoso, sino efectivo. La razón de Estado desplaza a la moral religiosa. El poder se estudia, se calcula, se instrumentaliza. El liderazgo deja de ser don divino para convertirse en técnica.',
+    theory: 'Liderazgo situacional proto-moderno. La virtud política es eficacia. La ética se subordina a la estrategia de conservación del poder.',
+    figures: ['Maquiavelo', 'Lorenzo de Médici', 'Isabel I de Inglaterra', 'Francisco Bacon'],
+    questions: [
+      '¿Por qué El Príncipe escandalizó en su época y sigue siendo relevante hoy?',
+      '¿Qué relación hay entre la racionalidad instrumental maquiavélica y el management contemporáneo?',
+      '¿Dónde aparece hoy la tensión entre ética y estrategia en el liderazgo?'
+    ]
+  },
+  {
+    accent: '#0F6E56', bg: '#E1F5EE', icon: '⚙',
+    label: 'Modernidad', period: '1700 – 1900',
+    title: 'El líder como motor del progreso',
+    context: 'La Revolución Industrial transforma el liderazgo en gestión. El capitán de industria organiza cuerpos, tiempos y energías. La eficiencia reemplaza al linaje. Weber analiza la burocracia como forma de dominación racional-legal. Surge el administrador como figura de autoridad legítima.',
+    theory: 'Administración científica y dominación racional-legal. Taylor, Weber, Fayol. El líder es racional, jerárquico, medible.',
+    figures: ['Napoleón Bonaparte', 'Frederick Taylor', 'Max Weber', 'Henry Ford'],
+    questions: [
+      '¿Cómo la burocracia weberiana redefinió la noción de autoridad legítima?',
+      '¿Qué formas de subjetivación produce la organización científica del trabajo?',
+      '¿Qué rastros del taylorismo persisten en los modelos de gestión actuales?'
+    ]
+  },
+  {
+    accent: '#854F0B', bg: '#FAEEDA', icon: '✊',
+    label: 'Siglo XX', period: '1900 – 1980',
+    title: 'El líder entre masas y movimientos',
+    context: 'El siglo XX multiplica los tipos de liderazgo: el dictador de masas, el líder sindical, el activista de derechos civiles. James MacGregor Burns distingue liderazgo transaccional del transformacional. El carisma weberiano regresa, ahora estudiado desde la psicología social y la teoría crítica.',
+    theory: 'Liderazgo transformacional vs. transaccional. El líder moviliza visiones colectivas. Emerge la psicología política del liderazgo.',
+    figures: ['Gandhi', 'Martin Luther King', 'Churchill', 'Mandela'],
+    questions: [
+      '¿Cuál es la diferencia entre liderazgo carismático, transformacional y el populismo de masas?',
+      '¿Qué condiciones históricas producen líderes que movilizan a millones?',
+      '¿Cómo opera la identificación psicológica entre líder y masa (Freud, Psicología de las masas)?'
+    ]
+  },
+  {
+    accent: '#993556', bg: '#FBEAF0', icon: '🌐',
+    label: 'Posmodernidad', period: '1980 – 2010',
+    title: 'El líder horizontal y distribuido',
+    context: 'El declive de las jerarquías rígidas y el auge de la sociedad red producen nuevas demandas: el líder debe ser coach, facilitador, inteligente emocionalmente. La subjetividad del líder se convierte en recurso productivo. El poder se descentraliza — o al menos así se narra.',
+    theory: 'Inteligencia emocional, liderazgo servicial, equipos auto-gestionados. El líder no manda: inspira. El yo gerencial se pone al servicio del rendimiento.',
+    figures: ['Peter Drucker', 'Daniel Goleman', 'Steve Jobs', 'Oprah Winfrey'],
+    questions: [
+      '¿El liderazgo emocional libera o intensifica el control sobre la subjetividad del trabajador?',
+      '¿Qué relación hay entre el coaching ejecutivo y las formas de gubernamentalidad neoliberal (Foucault)?',
+      '¿Qué se pierde cuando el liderazgo se psicologiza y se deshistoriza?'
+    ]
+  },
+  {
+    accent: '#444441', bg: '#F1EFE8', icon: '◈',
+    label: 'Era digital', period: '2010 – hoy',
+    title: 'El líder en la economía de la atención',
+    context: 'La aceleración tecnológica, la crisis de instituciones y la economía de la atención reconfiguran el liderazgo. El influencer, el CEO-celebridad, el activista viral: el poder se juega ahora en el relato, la plataforma y la visibilidad. El liderazgo deviene performance de sí mismo.',
+    theory: 'Liderazgo narrativo y simbólico. La subjetividad del líder es mercancía. Tensión permanente entre autenticidad y espectáculo.',
+    figures: ['Malala Yousafzai', 'Elon Musk', 'Greta Thunberg', 'Jacinda Ardern'],
+    questions: [
+      '¿Cómo las plataformas digitales transforman la construcción del liderazgo simbólico?',
+      '¿Qué significa liderar en una economía donde la atención es el recurso escaso?',
+      '¿El liderazgo digital produce nuevas formas de subjetivación o recicla las anteriores?'
+    ]
+  }
+];
+
+let current = 0;
+const strip = document.getElementById('strip');
+const cardsEl = document.getElementById('cards');
+const dotsEl = document.getElementById('dots');
+
+eras.forEach((e, i) => {
+  // Nav button
+  const btn = document.createElement('button');
+  btn.className = 'era-btn';
+  btn.id = 'btn-era-' + i;
+  btn.innerHTML = `<span class="era-icon-sm">${e.icon}</span>${e.label}<br><span style="font-size:9px;opacity:.6">${e.period.split('–')[0].trim()}</span>`;
+  btn.onclick = () => showEra(i);
+  strip.appendChild(btn);
+
+  // Card
+  const card = document.createElement('div');
+  card.className = 'card';
+  card.id = 'card-' + i;
+  card.innerHTML = `
+    <div class="card-top">
+      <div class="era-badge" style="background:${e.bg}">${e.icon}</div>
+      <div class="card-meta">
+        <div class="card-eyebrow">${e.label} · ${e.period}</div>
+        <div class="card-title">${e.title}</div>
+      </div>
+    </div>
+    <div class="section-label">Contexto histórico</div>
+    <div class="body-text">${e.context}</div>
+    <div style="margin-top:1rem">
+      <div class="section-label">Figuras representativas</div>
+      <div class="figures">${e.figures.map(f => `<span class="figure-chip" style="background:${e.bg};color:${e.accent}">${f}</span>`).join('')}</div>
+    </div>
+    <div class="theory-block" style="background:${e.bg};border-color:${e.accent}">
+      <div class="section-label" style="color:${e.accent}">Modelo de liderazgo implícito</div>
+      <div class="body-text" style="font-size:13px">${e.theory}</div>
+    </div>
+    <div class="reflect-section">
+      <div class="divider"></div>
+      <div class="section-label">Preguntas de reflexión</div>
+      <button class="reflect-btn" id="rbtn-${i}" onclick="toggleReflect(${i})">
+        Abrir preguntas de reflexión <span class="arrow">▼</span>
+      </button>
+      <div class="reflect-content" id="rcontent-${i}">
+        ${e.questions.map(q => `<div class="reflect-q">${q}</div>`).join('')}
+      </div>
+    </div>
+  `;
+  cardsEl.appendChild(card);
+
+  // Dot
+  const dot = document.createElement('div');
+  dot.className = 'dot';
+  dot.id = 'dot-' + i;
+  dotsEl.appendChild(dot);
+});
+
+function toggleReflect(i) {
+  const btn = document.getElementById('rbtn-' + i);
+  const content = document.getElementById('rcontent-' + i);
+  btn.classList.toggle('open');
+  content.classList.toggle('open');
+}
+
+function showEra(idx) {
+  current = idx;
+  eras.forEach((e, i) => {
+    const btn = document.getElementById('btn-era-' + i);
+    btn.classList.toggle('active', i === idx);
+    btn.style.setProperty('--accent', e.accent);
+    document.getElementById('card-' + i).classList.toggle('visible', i === idx);
+    document.getElementById('dot-' + i).classList.toggle('active', i === idx);
+  });
+  document.getElementById('btn-prev').disabled = idx === 0;
+  document.getElementById('btn-next').disabled = idx === eras.length - 1;
+}
+
+function navigate(dir) {
+  const next = current + dir;
+  if (next >= 0 && next < eras.length) showEra(next);
+}
+
+showEra(0);
+</script>
+</body>
+</html>
